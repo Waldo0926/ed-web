@@ -197,6 +197,18 @@ function docAttachments(doc) {
   return out;
 }
 
+/* 只认 Ed 自己托管的附件直链（static.edusercontent.com 等），不跟随正文里的外链。 */
+function isEdFileUrl(url) {
+  try {
+    const u = new URL(String(url || '').trim());
+    const host = (u.hostname || '').toLowerCase();
+    return u.protocol === 'https:' && (host === 'edusercontent.com' || host.endsWith('.edusercontent.com'))
+      && !u.username && !u.password && !u.port;
+  } catch {
+    return false;
+  }
+}
+
 function usersIndex(arr) {
   const m = {};
   for (const u of arr || []) if (u && u.id != null) m[String(u.id)] = u;
@@ -386,9 +398,23 @@ async function fetchCourse(cid, token, prev, onTick) {
 async function fetchLessonDetail(l, token) {
   const d = await edGet(`/lessons/${l.id}`, token);
   const slides = ((d.lesson || {}).slides || []).filter((s) => !s.is_hidden);
-  l.files = slides
-    .filter((s) => (s.type === 'pdf' && s.file_url) || (s.type === 'webpage' && s.url))
-    .map((s) => ({ id: s.id, type: s.type, title: s.title || '', file_url: s.file_url || null, url: s.url || null }));
+  const files = [];
+  const seenFiles = new Set();
+  for (const s of slides) {
+    if (s.type === 'pdf' && s.file_url) {
+      files.push({ id: s.id, type: 'pdf', title: s.title || '', file_url: s.file_url, url: null });
+    } else if (s.type === 'webpage' && s.url) {
+      files.push({ id: s.id, type: 'webpage', title: s.title || '', file_url: null, url: s.url });
+    } else if (s.type === 'document' || s.type === 'code') {
+      for (const a of docAttachments(s.content)) {
+        if (a.kind === 'file' && isEdFileUrl(a.url) && !seenFiles.has(a.url)) {
+          seenFiles.add(a.url);
+          files.push({ id: `att:${a.url}`, type: 'attachment', title: a.name || '', file_url: a.url, url: null });
+        }
+      }
+    }
+  }
+  l.files = files;
   // Ed 自己的文字页（阅读材料）内容就在详情里，不用再请求，存下来能读也能搜
   l.readings = slides.filter((s) => s.type === 'document' && docToText(s.content))
     .map((s) => ({ id: s.id, title: s.title || '', xml: s.content, text: docToText(s.content) }));
@@ -409,12 +435,32 @@ async function fetchLessonDetail(l, token) {
   }
 }
 
+/* 按模块里第一节课在 Ed 页面上的顺序排模块；没有课的放最后，保持原顺序。 */
+function sortModulesByLessonOrder(modules, lessons) {
+  const firstIdx = new Map();
+  for (let i = 0; i < (lessons || []).length; i++) {
+    const l = lessons[i];
+    if (l.module_id == null) continue;
+    const key = String(l.module_id);
+    const rank = l.index ?? i;
+    if (!firstIdx.has(key) || rank < firstIdx.get(key)) firstIdx.set(key, rank);
+  }
+  return (modules || []).slice().sort((a, b) => {
+    const ra = firstIdx.get(String(a.id));
+    const rb = firstIdx.get(String(b.id));
+    if (ra != null && rb != null && ra !== rb) return ra - rb;
+    if (ra != null && rb == null) return -1;
+    if (ra == null && rb != null) return 1;
+    return (a.id ?? 0) - (b.id ?? 0);
+  });
+}
+
 async function fetchLessons(cid, token) {
   const d = await edGet(`/courses/${cid}/lessons`, token);
-  const modules = (d.modules || []).slice().sort((a, b) => a.id - b.id);
   const lessons = (d.lessons || [])
     .filter((l) => !l.is_hidden)
     .sort((a, b) => (a.index ?? -1) - (b.index ?? -1));
+  const modules = sortModulesByLessonOrder(d.modules || [], lessons);
 
   let idx = 0;
   await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
@@ -445,32 +491,71 @@ const cleanName = (name) => {
   return s || '资料';
 };
 
+function attachmentExt(f) {
+  const candidates = [f.title, (() => {
+    try { return new URL(String(f.file_url || '')).pathname.split('/').pop(); } catch { return ''; }
+  })()];
+  for (const raw of candidates) {
+    const clean = cleanName(raw);
+    const dot = clean.lastIndexOf('.');
+    if (dot > 0 && dot < clean.length - 1) {
+      const ext = clean.slice(dot);
+      if (/^\.[A-Za-z0-9]{1,12}$/.test(ext)) return ext;
+    }
+  }
+  return '';
+}
+
 /* 返回 [{ path, url } | { path, text }]，顺序就是"课程内容"页的顺序 */
 function courseZipEntries(course) {
   const root = cleanName((course.code || '').split(' ')[0] || String(course.id));
+  const orderedModules = sortModulesByLessonOrder(course.modules || [], course.lessons || []);
   const modName = {};
-  for (const m of course.modules || []) modName[m.id] = m.name;
+  for (const m of orderedModules) modName[m.id] = m.name;
   const groups = {}, order = [];
-  for (const m of course.modules || []) { groups[m.id] = []; order.push(m.id); }
+  for (const m of orderedModules) { groups[m.id] = []; order.push(m.id); }
   for (const l of course.lessons || []) {
     const k = l.module_id != null && l.module_id in groups ? l.module_id : 'none';
     if (!groups[k]) { groups[k] = []; order.push(k); }
     groups[k].push(l);
   }
   const out = [];
+  const used = new Set();
+  let weekIdx = 0;
   for (const k of order) {
-    const week = cleanName(k === 'none' ? '未分类' : modName[k]);
+    if (!groups[k].length) continue;
+    const rawMod = cleanName(k === 'none' ? '未分类' : modName[k]);
+    const hasDownloadable = groups[k].some((l) => (l.files || []).some((f) =>
+      ((f.type === 'pdf' || f.type === 'attachment') && f.file_url) || (f.type === 'webpage' && f.url)));
+    if (!hasDownloadable) continue;
+    const week = `${String(++weekIdx).padStart(2, '0')} ${rawMod}`;
     let n = 0;
     for (const l of groups[k]) {
       for (const f of l.files || []) {
-        const stem = `${String(++n).padStart(2, '0')} ${cleanName(f.title || l.title)}`.slice(0, 150);
-        if (f.type === 'pdf' && f.file_url) out.push({ path: `${root}/${week}/${stem}.pdf`, url: f.file_url });
-        else if (f.type === 'webpage' && f.url) {
+        let ext = null;
+        if (f.type === 'pdf' && f.file_url) ext = '.pdf';
+        else if (f.type === 'attachment' && f.file_url) ext = attachmentExt(f);
+        else if (f.type === 'webpage' && f.url) ext = '.html';
+        if (ext === null) continue;
+        let title = cleanName(f.title || l.title);
+        if (ext && title.toLowerCase().endsWith(ext.toLowerCase())) {
+          title = title.slice(0, -ext.length).replace(/[ .]+$/, '') || '资料';
+        }
+        const stem = `${String(++n).padStart(2, '0')} ${title}`.slice(0, 150);
+        let rel = `${root}/${week}/${stem}${ext}`;
+        let dup = 2;
+        while (used.has(rel.toLowerCase())) {
+          rel = `${root}/${week}/${stem} (${dup++})${ext}`;
+        }
+        used.add(rel.toLowerCase());
+        if (f.type === 'pdf' || f.type === 'attachment') {
+          out.push({ path: rel, url: f.file_url });
+        } else {
           const t = esc(f.title || f.url), u = esc(f.url);
-          out.push({ path: `${root}/${week}/${stem}.html`,
+          out.push({ path: rel,
                      text: `<!doctype html><meta charset="utf-8"><title>${t}</title>` +
                            `<meta http-equiv="refresh" content="0; url=${u}"><p><a href="${u}">${t}</a></p>\n` });
-        } else n--;
+        }
       }
     }
   }
@@ -562,7 +647,7 @@ async function downloadCourseZip() {
       } catch (err) {
         failed.push(`${e.path}\n  ${e.url}\n  ${err.message}`);
       }
-      msg.textContent = `正在下载 PDF：${++done}/${pdfs.length}`;
+      msg.textContent = `正在下载资料：${++done}/${pdfs.length}`;
     }
   }));
   const files = entries
@@ -575,8 +660,8 @@ async function downloadCourseZip() {
   }
   saveBlob(makeZip(files), `${root} 课程资料.zip`);
   notice(failed.length
-    ? `已打包 ${pdfs.length - failed.length} 个 PDF，${failed.length} 个下载失败（清单在 zip 里）`
-    : `已打包 ${pdfs.length} 个 PDF 和 ${entries.length - pdfs.length} 个链接`);
+    ? `已打包 ${pdfs.length - failed.length} 个文件，${failed.length} 个下载失败（清单在 zip 里）`
+    : `已打包 ${pdfs.length} 个文件和 ${entries.length - pdfs.length} 个链接`);
   btn.disabled = false;
 }
 
@@ -750,10 +835,10 @@ function decorateLesson(l) {
   return l;
 }
 
-const FTYPE_LABEL = { pdf: 'PDF', webpage: '链接' };
+const FTYPE_LABEL = { pdf: 'PDF', webpage: '链接', attachment: '附件' };
 
 function fileRowHTML(s) {
-  const href = s.type === 'pdf' ? s.file_url : s.url;
+  const href = (s.type === 'pdf' || s.type === 'attachment') ? s.file_url : s.url;
   return `<div class="lfile"><span class="ftype">${esc(FTYPE_LABEL[s.type] || s.type)}</span>
     <a href="${esc(href)}" target="_blank" rel="noopener">${esc(s.title || href)}</a></div>`;
 }
@@ -805,9 +890,10 @@ function renderLessons() {
   const byMod = {};
   for (const l of course.lessons || []) (byMod[l.module_id ?? 'none'] ||= []).push(l);
   // 不属于任何模块（或模块被隐藏）的内容放到最后的"未分类"，不然只算进总数、页面上却找不到
-  const known = new Set((course.modules || []).map((m) => String(m.id)));
+  const orderedMods = sortModulesByLessonOrder(course.modules || [], course.lessons || []);
+  const known = new Set(orderedMods.map((m) => String(m.id)));
   const orphans = Object.keys(byMod).filter((k) => !known.has(k)).flatMap((k) => byMod[k]);
-  const mods = (course.modules || []).filter((m) => byMod[m.id] && byMod[m.id].length)
+  const mods = orderedMods.filter((m) => byMod[m.id] && byMod[m.id].length)
     .map((m) => ({ name: m.name, items: byMod[m.id] }));
   if (orphans.length) mods.push({ name: '未分类', items: orphans });
 

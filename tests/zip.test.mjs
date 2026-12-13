@@ -15,7 +15,8 @@ const grab = (start, end) => {
   return src.slice(i, j);
 };
 const { cleanName, courseZipEntries, makeZip, crc32 } = new Function(
-  grab('const esc =', 'let STATE') + grab('const cleanName', 'function saveBlob') +
+  grab('const esc =', 'let STATE') + grab('function sortModulesByLessonOrder', 'async function fetchLessons') +
+  grab('const cleanName', 'function saveBlob') +
   '; return { cleanName, courseZipEntries, makeZip, crc32 };')();
 
 const L = (id, module_id, title, files) => ({ id, module_id, title, files });
@@ -39,13 +40,38 @@ test('cleanName 去掉文件系统不认的字符', () => {
   assert.equal(cleanName(' ?. '), '资料');
 });
 
-test('按周分文件夹、按页面顺序编号，没模块的放未分类', () => {
+test('按周分文件夹并带序号、按页面顺序编号，没模块的放未分类', () => {
   assert.deepEqual(courseZipEntries(course).map((e) => e.path), [
-    'FIT2109/Week 1 - Introduction to the Shell/01 1.2 - What Is a Shell.html',
-    'FIT2109/Week 1 - Introduction to the Shell/02 workshop 1 slides.pdf',
-    'FIT2109/Week 3 - Editor-Modern IDE/01 Workshop 3 Slides.pdf',
-    'FIT2109/未分类/01 Loose lesson.pdf',
-    'FIT2109/未分类/02 x.pdf',
+    'FIT2109/01 Week 1 - Introduction to the Shell/01 1.2 - What Is a Shell.html',
+    'FIT2109/01 Week 1 - Introduction to the Shell/02 workshop 1 slides.pdf',
+    'FIT2109/02 Week 3 - Editor-Modern IDE/01 Workshop 3 Slides.pdf',
+    'FIT2109/03 未分类/01 Loose lesson.pdf',
+    'FIT2109/03 未分类/02 x.pdf',
+  ]);
+});
+
+test('按 Ed 顺序排模块并保留正文附件扩展名', () => {
+  const unordered = {
+    id: 2,
+    code: 'FIT2109 S2',
+    modules: [
+      { id: 9, name: 'Week 10: Review' },
+      { id: 3, name: 'Week 2: Git' },
+    ],
+    lessons: [
+      { id: 11, module_id: 3, index: 0, title: 'W2', files: [
+        { type: 'webpage', title: 'Git basics', url: 'https://notes.example/git' },
+      ] },
+      { id: 12, module_id: 9, index: 1, title: 'W10', files: [
+        { type: 'pdf', title: 'Slides', file_url: 'https://static.edusercontent.com/files/s.pdf' },
+        { type: 'attachment', title: 'starter.zip', file_url: 'https://static.edusercontent.com/files/starter.zip' },
+      ] },
+    ],
+  };
+  assert.deepEqual(courseZipEntries(unordered).map((e) => e.path), [
+    'FIT2109/01 Week 2 - Git/01 Git basics.html',
+    'FIT2109/02 Week 10 - Review/01 Slides.pdf',
+    'FIT2109/02 Week 10 - Review/02 starter.zip',
   ]);
 });
 

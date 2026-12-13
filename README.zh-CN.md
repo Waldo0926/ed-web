@@ -5,6 +5,7 @@
 [![后端](https://img.shields.io/badge/后端-无-black?style=for-the-badge)](#公开展示版与私有-companion)
 [![检查](https://img.shields.io/github/actions/workflow/status/Waldo0926/ed-web/check.yml?branch=main&style=for-the-badge&label=检查)](https://github.com/Waldo0926/ed-web/actions/workflows/check.yml)
 [![文档](https://img.shields.io/badge/文档-docs.secureview.tech-1e5eff?style=for-the-badge)](https://docs.secureview.tech/zh-cn/ed-web/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 
 [English](README.md) · **中文**
 
@@ -38,7 +39,7 @@
 6. 打开「课程内容」标签页，可以按模块看每门课的 lesson、完成状态、每节的 PDF 和网页附件、Ed 自己的阅读页正文，以及测验题（Ed 不给学生看答案）；上面的按钮可以只看未开始、进行中、临近截止、已截止或「有资料」的 lesson
 ![课程内容：每周的 lesson、完成状态、截止时间、附件、阅读正文和测验题](docs/screenshots/lessons-zh.png)
 
-7. 点「一键下载资料」，会把这门课的 PDF 和链接打成一个 zip：解压后按周分文件夹，文件名就是页面上的标题。全程在浏览器里完成
+7. 点「一键下载资料」，会把这门课的 PDF、Lesson正文页里由 `edusercontent.com` 托管的附件和网页链接打成一个 zip：解压后按 Ed 页面顺序编号分周文件夹（`01 Week 1 - ...`，Week 10 不会排到 Week 2 前面），文件名就是页面上的标题。全程在浏览器里完成
 8. 「导出 JSON」把全部数据存成文件，首页的「载入之前导出的 JSON」可以在另一台机器上读回来
 
 顶栏的数字角标和侧栏的四块数字都是按课程算的：上次刷新后的新内容、待解答、有未读回复的帖子、没完成的课程内容。点一下就是对应的筛选。
@@ -62,6 +63,12 @@
 
 脱敏后的整体架构与设计取舍见 **[ARCHITECTURE.zh-CN.md](ARCHITECTURE.zh-CN.md)**。
 
-## 相关
+## 升级替代与相关工具
 
-抓取逻辑与私人 companion 同源。`ed-web` 保留了核心用户工作流，但把服务端持久化与自动化改成浏览器本地存储和规则式摘要，因此这个公开版本可以独立使用、方便审计，同时不会暴露私人课程数据或生产基础设施。
+如果你平时已经在使用 AI 客户端（Claude、ChatGPT、Codex、Cursor 或 Hermes Agent），推荐使用后续演进的 **[Monash Study Kit](https://github.com/Waldo0926/monash-study-kit)**（[使用指南](https://docs.secureview.tech/zh-cn/study-kit/)）。它在这一工作流基础上补齐了 Moodle、OnTrack/Doubtfire、本地全文检索、按Token预算打包课程上下文，以及可选的学校邮箱和签到码辅助。
+
+`ed-web` 继续作为零安装纯前端版本维护，适合只想在浏览器里快速浏览 Ed 或一键打包单门课资料的场景。
+
+## 许可证
+
+基于 [MIT License](LICENSE) 开源。
