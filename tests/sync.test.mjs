@@ -13,7 +13,8 @@ const grab = (start, end) => {
 const fns = new Function('atob',
   grab('const esc =', 'let STATE') + grab('const ENTITY', 'const safeHref') +
   grab('const safeHref', '/* 富文本版') + grab('function docAttachments', 'function usersIndex') +
-  '; return { tokenKind, authHeaders, tokenExpiry, tokenLooksValid, contentStamp, matchWords, docToText, docAttachments, safeHref };')(
+  grab('function sortModulesByLessonOrder', 'async function fetchLessons') +
+  '; return { tokenKind, authHeaders, tokenExpiry, tokenLooksValid, contentStamp, matchWords, docToText, docAttachments, isEdFileUrl, sortModulesByLessonOrder, safeHref };')(
   (s) => Buffer.from(s, 'base64').toString('binary'));
 
 const JWT = 'eyJhbGciOiJIUzI1NiJ9.' + Buffer.from(JSON.stringify({ exp: 1800000000 })).toString('base64url') + '.sig';
@@ -68,4 +69,28 @@ test('Ed 正文转纯文本：链接、附件、图片的网址都留着，实�
 test('正文里的链接只认 http(s)', () => {
   assert.equal(fns.safeHref('javascript:alert(1)'), null);
   assert.equal(fns.safeHref(' https://edstem.org/x '), 'https://edstem.org/x');
+});
+
+test('只提取 Ed 托管的正文附件，忽略外域链接', () => {
+  const xml = '<document version="2.0"><paragraph>Lab</paragraph>' +
+    '<file url="https://static.edusercontent.com/files/STARTER" filename="starter.zip"/>' +
+    '<file url="https://evil.example/files/x" filename="not-ed.zip"/></document>';
+  const files = fns.docAttachments(xml).filter((a) => a.kind === 'file' && fns.isEdFileUrl(a.url));
+  assert.deepEqual(files.map((a) => a.name), ['starter.zip']);
+  for (const bad of [
+    'http://static.edusercontent.com/x',
+    'https://edusercontent.com.evil.example/x',
+    'https://user@static.edusercontent.com/x',
+    'https://static.edusercontent.com:8443/x',
+  ]) {
+    assert.equal(fns.isEdFileUrl(bad), false);
+  }
+});
+
+test('模块按第一节课的 index 排序而不是按 module.id', () => {
+  const sorted = fns.sortModulesByLessonOrder(
+    [{ id: 9, name: 'Week 10' }, { id: 3, name: 'Week 2' }],
+    [{ id: 11, module_id: 3, index: 0 }, { id: 12, module_id: 9, index: 1 }]
+  );
+  assert.deepEqual(sorted.map((m) => m.id), [3, 9]);
 });

@@ -5,6 +5,7 @@
 [![Backend](https://img.shields.io/badge/backend-none-black?style=for-the-badge)](#public-showcase-vs-private-companion)
 [![Check](https://img.shields.io/github/actions/workflow/status/Waldo0926/ed-web/check.yml?branch=main&style=for-the-badge&label=check)](https://github.com/Waldo0926/ed-web/actions/workflows/check.yml)
 [![Docs](https://img.shields.io/badge/docs-docs.secureview.tech-1e5eff?style=for-the-badge)](https://docs.secureview.tech/ed-web/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 
 **English** · [中文](README.zh-CN.md)
 
@@ -38,7 +39,7 @@ This repository is public specifically so you can verify the data flow yourself:
 6. Open the 课程内容 (Lessons) tab to see each unit's lessons by module with their status, the PDF and web attachments on each one, the text of Ed's own reading pages, and quiz questions (Ed does not release answers to students). The filter buttons narrow the list to lessons not started, in progress, due soon, overdue, or with materials (有资料)
 ![Lessons tab: each week's lessons with their status, due dates, attachments, reading text and quiz questions](docs/screenshots/lessons-zh.png)
 
-7. Click 一键下载资料 (download all materials) to get one zip of the unit's PDFs and links, organised into week folders and named after the titles on the page. It is built entirely in your browser
+7. Click 一键下载资料 (download all materials) to get one zip of the unit's PDFs, attachments hosted on `edusercontent.com` inside lesson pages, and web links, organised into numbered week folders in Ed's order (`01 Week 1 - ...`, so Week 10 sorts after Week 2) and named after the titles on the page. It is built entirely in your browser
 8. 导出 JSON saves everything to a file; 载入之前导出的 JSON on the first screen brings it back on another machine
 
 The number badges in the header and the tiles in the sidebar are per unit: new content since the last refresh, unanswered questions, posts with unread replies, lessons not completed. Click a tile to apply that filter.
@@ -62,6 +63,12 @@ The private companion adds engineering components that should not be published w
 
 For a sanitised overview of that architecture and the design decisions behind it, see **[ARCHITECTURE.md](ARCHITECTURE.md)**.
 
-## Related
+## Successor and related tools
 
-The fetching logic shares its origin with the private local companion. `ed-web` keeps the useful user-facing workflow while replacing server-side persistence and automation with browser-local storage and rule-based summaries, making the public version independently usable and auditable without exposing private course data or infrastructure.
+If you already use an AI app (Claude, ChatGPT, Codex, Cursor, or Hermes Agent), see **[Monash Study Kit](https://github.com/Waldo0926/monash-study-kit)** ([guide](https://docs.secureview.tech/study-kit/)). It grew out of this project and the private companion workflow, adding Moodle, OnTrack/Doubtfire, local full-text search, budgeted context packs, and optional school email and attendance checks on your own machine.
+
+`ed-web` remains maintained as the zero-install, browser-only option when you only want to skim Ed Discussion or download a unit's lesson materials in one click.
+
+## License
+
+Released under the [MIT License](LICENSE).
