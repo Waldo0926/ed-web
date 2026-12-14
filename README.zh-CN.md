@@ -69,6 +69,10 @@
 
 `ed-web` 继续作为零安装纯前端版本维护，适合只想在浏览器里快速浏览 Ed 或一键打包单门课资料的场景。
 
+## 静态托管
+
+全部文件（`index.html`、`app.js`、`style.css`）均为纯静态资源。`.github/workflows/pages.yml` 会在推送到`main`时自动将`_site/`发布到GitHub Pages；你也可以直接将这三个文件托管在Cloudflare Pages或任意静态空间。
+
 ## 许可证
 
 基于 [MIT License](LICENSE) 开源。

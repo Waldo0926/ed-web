@@ -69,6 +69,10 @@ If you already use an AI app (Claude, ChatGPT, Codex, Cursor, or Hermes Agent), 
 
 `ed-web` remains maintained as the zero-install, browser-only option when you only want to skim Ed Discussion or download a unit's lesson materials in one click.
 
+## Static hosting
+
+Every file (`index.html`, `app.js`, `style.css`) is static. `.github/workflows/pages.yml` builds and publishes `_site/` to GitHub Pages on pushes to `main`, or any static host (including Cloudflare Pages) can serve those three files directly.
+
 ## License
 
 Released under the [MIT License](LICENSE).
