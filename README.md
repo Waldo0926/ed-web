@@ -13,6 +13,8 @@ A privacy-first, client-side web app for fetching, organising, searching, and su
 
 Live: https://monashed.secureview.tech/app/
 
+Mirror (GitHub Pages): https://waldo0926.github.io/ed-web/
+
 ![Posts of one unit grouped by category, each with a one-line takeaway; staff answers are marked](docs/screenshots/threads-zh.png)
 
 The screenshots on this page were taken against a fake Ed API with made-up units, people and posts. Guide with more pictures: [docs.secureview.tech/ed-web](https://docs.secureview.tech/ed-web/).
@@ -71,7 +73,7 @@ If you already use an AI app (Claude, ChatGPT, Codex, Cursor, or Hermes Agent), 
 
 ## Static hosting
 
-Every file (`index.html`, `app.js`, `style.css`) is static. `.github/workflows/pages.yml` builds and publishes `_site/` to GitHub Pages on pushes to `main`, or any static host (including Cloudflare Pages) can serve those three files directly.
+Every file (`index.html`, `app.js`, `style.css`) is static. `.github/workflows/pages.yml` builds and publishes `_site/` to GitHub Pages (`https://waldo0926.github.io/ed-web/`) on pushes to `main`, or any static host (including Cloudflare Pages) can serve those three files directly.
 
 ## License
 

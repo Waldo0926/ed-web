@@ -13,6 +13,8 @@
 
 线上： https://monashed.secureview.tech/app/
 
+备用镜像（GitHub Pages）： https://waldo0926.github.io/ed-web/
+
 ![一门课的帖子按分类排列，每条有一句话结论，老师回复的帖子有标记](docs/screenshots/threads-zh.png)
 
 本页截图是对着一个假的 Ed 接口拍的，课程、人名和帖子都是编的。带图的使用说明：[docs.secureview.tech/zh-cn/ed-web](https://docs.secureview.tech/zh-cn/ed-web/)。
@@ -71,7 +73,7 @@
 
 ## 静态托管
 
-全部文件（`index.html`、`app.js`、`style.css`）均为纯静态资源。`.github/workflows/pages.yml` 会在推送到`main`时自动将`_site/`发布到GitHub Pages；你也可以直接将这三个文件托管在Cloudflare Pages或任意静态空间。
+全部文件（`index.html`、`app.js`、`style.css`）均为纯静态资源。`.github/workflows/pages.yml` 会在推送到 `main` 时自动将 `_site/` 发布到 GitHub Pages（`https://waldo0926.github.io/ed-web/`）；你也可以直接将这三个文件托管在 Cloudflare Pages 或任意静态空间。
 
 ## 许可证
 
