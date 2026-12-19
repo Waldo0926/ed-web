@@ -4,7 +4,7 @@
 [![隐私](https://img.shields.io/badge/隐私-只在浏览器端-2ea44f?style=for-the-badge)](#隐私模型)
 [![后端](https://img.shields.io/badge/后端-无-black?style=for-the-badge)](#公开展示版与私有-companion)
 [![检查](https://img.shields.io/github/actions/workflow/status/Waldo0926/ed-web/check.yml?branch=main&style=for-the-badge&label=检查)](https://github.com/Waldo0926/ed-web/actions/workflows/check.yml)
-[![文档](https://img.shields.io/badge/文档-docs.secureview.tech-1e5eff?style=for-the-badge)](https://docs.secureview.tech/zh-cn/ed-web/)
+[![文档](https://img.shields.io/badge/文档-docs.sxwen.com-1e5eff?style=for-the-badge)](https://docs.sxwen.com/zh-cn/ed-web/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 
 [English](README.md) · **中文**
@@ -17,7 +17,7 @@
 
 ![一门课的帖子按分类排列，每条有一句话结论，老师回复的帖子有标记](docs/screenshots/threads-zh.png)
 
-本页截图是对着一个假的 Ed 接口拍的，课程、人名和帖子都是编的。带图的使用说明：[docs.secureview.tech/zh-cn/ed-web](https://docs.secureview.tech/zh-cn/ed-web/)。
+本页截图是对着一个假的 Ed 接口拍的，课程、人名和帖子都是编的。带图的使用说明：[docs.sxwen.com/zh-cn/ed-web](https://docs.sxwen.com/zh-cn/ed-web/)。
 
 ## 隐私模型
 
@@ -67,7 +67,7 @@
 
 ## 升级替代与相关工具
 
-如果你平时已经在使用 AI 客户端（Claude、ChatGPT、Codex、Cursor 或 Hermes Agent），推荐使用后续演进的 **[Monash Study Kit](https://github.com/Waldo0926/monash-study-kit)**（[使用指南](https://docs.secureview.tech/zh-cn/study-kit/)）。它在这一工作流基础上补齐了 Moodle、OnTrack/Doubtfire、本地全文检索、按Token预算打包课程上下文，以及可选的学校邮箱和签到码辅助。
+如果你平时已经在使用 AI 客户端（Claude、ChatGPT、Codex、Cursor 或 Hermes Agent），推荐使用后续演进的 **[Monash Study Kit](https://github.com/Waldo0926/monash-study-kit)**（[使用指南](https://docs.sxwen.com/zh-cn/study-kit/)）。它在这一工作流基础上补齐了 Moodle、OnTrack/Doubtfire、本地全文检索、按Token预算打包课程上下文，以及可选的学校邮箱和签到码辅助。
 
 `ed-web` 继续作为零安装纯前端版本维护，适合只想在浏览器里快速浏览 Ed 或一键打包单门课资料的场景。
 

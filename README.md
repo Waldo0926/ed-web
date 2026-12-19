@@ -4,7 +4,7 @@
 [![Privacy](https://img.shields.io/badge/privacy-client--side%20only-2ea44f?style=for-the-badge)](#privacy-model)
 [![Backend](https://img.shields.io/badge/backend-none-black?style=for-the-badge)](#public-showcase-vs-private-companion)
 [![Check](https://img.shields.io/github/actions/workflow/status/Waldo0926/ed-web/check.yml?branch=main&style=for-the-badge&label=check)](https://github.com/Waldo0926/ed-web/actions/workflows/check.yml)
-[![Docs](https://img.shields.io/badge/docs-docs.secureview.tech-1e5eff?style=for-the-badge)](https://docs.secureview.tech/ed-web/)
+[![Docs](https://img.shields.io/badge/docs-docs.sxwen.com-1e5eff?style=for-the-badge)](https://docs.sxwen.com/ed-web/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 
 **English** · [中文](README.zh-CN.md)
@@ -17,7 +17,7 @@ Mirror (GitHub Pages): https://waldo0926.github.io/ed-web/
 
 ![Posts of one unit grouped by category, each with a one-line takeaway; staff answers are marked](docs/screenshots/threads-zh.png)
 
-The screenshots on this page were taken against a fake Ed API with made-up units, people and posts. Guide with more pictures: [docs.secureview.tech/ed-web](https://docs.secureview.tech/ed-web/).
+The screenshots on this page were taken against a fake Ed API with made-up units, people and posts. Guide with more pictures: [docs.sxwen.com/ed-web](https://docs.sxwen.com/ed-web/).
 
 ## Privacy model
 
@@ -67,7 +67,7 @@ For a sanitised overview of that architecture and the design decisions behind it
 
 ## Successor and related tools
 
-If you already use an AI app (Claude, ChatGPT, Codex, Cursor, or Hermes Agent), see **[Monash Study Kit](https://github.com/Waldo0926/monash-study-kit)** ([guide](https://docs.secureview.tech/study-kit/)). It grew out of this project and the private companion workflow, adding Moodle, OnTrack/Doubtfire, local full-text search, budgeted context packs, and optional school email and attendance checks on your own machine.
+If you already use an AI app (Claude, ChatGPT, Codex, Cursor, or Hermes Agent), see **[Monash Study Kit](https://github.com/Waldo0926/monash-study-kit)** ([guide](https://docs.sxwen.com/study-kit/)). It grew out of this project and the private companion workflow, adding Moodle, OnTrack/Doubtfire, local full-text search, budgeted context packs, and optional school email and attendance checks on your own machine.
 
 `ed-web` remains maintained as the zero-install, browser-only option when you only want to skim Ed Discussion or download a unit's lesson materials in one click.
 
