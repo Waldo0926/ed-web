@@ -1,0 +1,81 @@
+name: PR body
+
+# Removes tool signature lines from the description of my own pull requests.
+# pull_request_target runs the copy on the default branch, so it also works when
+# a PR has conflicts. Nothing from the PR is checked out or executed here.
+on:
+  pull_request_target:
+    types: [opened, edited, reopened]
+
+permissions: {}
+
+concurrency:
+  group: pr-body-${{ github.event.pull_request.number }}
+
+jobs:
+  clean:
+    if: >-
+      github.event.pull_request.user.login == github.repository_owner && (
+        contains(github.event.pull_request.body, ' Code') ||
+        contains(github.event.pull_request.body, '/code/') ||
+        contains(github.event.pull_request.body, 'attribution:') ||
+        contains(github.event.pull_request.body, 'project thread') ||
+        contains(github.event.pull_request.body, 'Co-Authored-By:') ||
+        contains(github.event.pull_request.body, '-Session:')
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}
+    steps:
+      - name: Remove signature lines
+        run: |
+          gh api "$PR" --jq '.body // ""' > before.md
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          # Every pattern has to match a whole line, normal sentences stay.
+          LINK = r"(\(https?://[^)\s]*\))?"
+          SIGNATURES = [re.compile(p, re.I) for p in (
+              rf"[\W_]*Generated (by|with) \[?\w+ Code\]?{LINK}[\W_]*",
+              rf"[\W_]*由\s*\[?\w+ Code\]?{LINK}\s*生成[\W_]*",
+              r"<!--\s*[\w-]*attribution:.*-->",
+              r"[\W_]*Requested by .*\[project thread\]\(.*",
+              r"[\W_]*https?://[\w.]+/code/(session|project)[/_][^\s)]*[\W_]*",
+              r"Co-Authored-By: .*<noreply@[^>]*>",
+              r"\w+-Session: https?://\S+",
+          )]
+
+          lines = Path("before.md").read_text(encoding="utf-8").splitlines()
+          kept, fence, tail = [], None, False
+          for line in lines:
+              text = line.strip()
+              mark = re.match(r"(`{3,}|~{3,})", text)
+              if mark:
+                  if fence is None:
+                      fence = mark[1]
+                  elif text.startswith(fence) and not text.strip(fence[0]):
+                      fence = None
+              if fence is None and any(p.fullmatch(text) for p in SIGNATURES):
+                  tail = True
+                  continue
+              if text:
+                  tail = False
+              kept.append(line)
+
+          if len(kept) != len(lines):
+              # The divider above a signature at the end goes too.
+              while tail and kept and kept[-1].strip() in ("", "---"):
+                  kept.pop()
+              Path("after.md").write_text("\n".join(kept).strip("\n"), encoding="utf-8")
+          PY
+          if [ -f after.md ]; then
+            gh api -X PATCH "$PR" -F body=@after.md --silent
+            echo "Cleaned"
+          else
+            echo "Nothing to remove"
+          fi
