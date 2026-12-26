@@ -1,7 +1,7 @@
 /* Ed 课程论坛整理 —— 纯前端。
  *
- * 这个文件里 fetch 的去处只有三个：edstem.org 的 API、Ed 的课程文件
- * （static.edusercontent.com，一键下载时拉 PDF 用，不带 token），以及本页面的相对路径。
+ * 这个文件里 fetch 的去处只有两个：edstem.org 的 API，以及 Ed 的课程文件
+ * （static.edusercontent.com，一键下载时拉 PDF/附件用，不带 token）。
  * token 存 sessionStorage，抓下来的数据存 IndexedDB，都不上传。
  */
 'use strict';
@@ -627,27 +627,29 @@ function saveBlob(blob, filename) {
 
 async function downloadCourseZip() {
   const course = activeCourse();
-  const btn = $('dlzip'), msg = $('dlmsg');
+  const btn = $('dlzip');
   const entries = course ? courseZipEntries(course) : [];
-  const pdfs = entries.filter((e) => e.url);
-  if (!pdfs.length) {
+  if (!entries.length) {
     notice('这门课没有可下载的资料（没开 Lessons，或者是更新前抓的数据，刷新一次就有）。');
     return;
   }
+  const pdfs = entries.filter((e) => e.url);
   btn.disabled = true;
   const enc = new TextEncoder(), failed = [];
   let idx = 0, done = 0;
+  if (pdfs.length) notice(`正在下载资料：0/${pdfs.length}`);
   await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
     while (idx < pdfs.length) {
       const e = pdfs[idx++];
       try {
+        if (!isEdFileUrl(e.url)) throw new Error('非 Ed 文件链接，已跳过');
         const r = await fetch(e.url);
         if (!r.ok) throw new Error('HTTP ' + r.status);
         e.data = new Uint8Array(await r.arrayBuffer());
       } catch (err) {
         failed.push(`${e.path}\n  ${e.url}\n  ${err.message}`);
       }
-      msg.textContent = `正在下载资料：${++done}/${pdfs.length}`;
+      notice(`正在下载资料：${++done}/${pdfs.length}`);
     }
   }));
   const files = entries
@@ -784,13 +786,14 @@ function cardHTML(t) {
 
   const replies = t.replies.map((r) => replyHTML(r, t)).join('');
   const kind = { question: '提问', announcement: '公告', post: '帖子' }[t.type] || t.type;
+  const threadHref = safeHref(t.url);
 
   return `<details class="t" data-flags="${flags}" data-text="${esc(t._hay)}">
     <summary>
       <div class="trow"><span class="title">${esc(t.title)}</span>${chips.join('')}</div>
       <div class="gist">${gist}</div>
-      <div class="meta">${esc(t.author)} · ${kind} · ${fmt(t.created_at)} · ${t.reply_count} 回复 ·
-        <a href="${esc(t.url)}" target="_blank" rel="noopener">在 Ed 打开 ↗</a></div>
+      <div class="meta">${esc(t.author)} · ${kind} · ${fmt(t.created_at)} · ${t.reply_count} 回复${
+        threadHref ? ` · <a href="${esc(threadHref)}" target="_blank" rel="noopener">在 Ed 打开 ↗</a>` : ''}</div>
     </summary>
     <div class="tbody">
       <div class="rich body">${t.xml ? docToHTML(t.xml) : esc(t.body || '（无正文）')}</div>
@@ -838,9 +841,11 @@ function decorateLesson(l) {
 const FTYPE_LABEL = { pdf: 'PDF', webpage: '链接', attachment: '附件' };
 
 function fileRowHTML(s) {
-  const href = (s.type === 'pdf' || s.type === 'attachment') ? s.file_url : s.url;
+  const raw = (s.type === 'pdf' || s.type === 'attachment') ? s.file_url : s.url;
+  const href = safeHref(raw);
+  const label = esc(s.title || raw || '');
   return `<div class="lfile"><span class="ftype">${esc(FTYPE_LABEL[s.type] || s.type)}</span>
-    <a href="${esc(href)}" target="_blank" rel="noopener">${esc(s.title || href)}</a></div>`;
+    ${href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${label}</a>` : `<span>${label}</span>`}</div>`;
 }
 
 function readingHTML(r) {

@@ -27,7 +27,7 @@
 - 抓取下来的帖子存放在浏览器的 **IndexedDB** 中，不会上传到本站。本地另外只存一个深浅色偏好（`localStorage`）。
 - 页面直接从你的浏览器调用 `edstem.org/api/*`。Ed 的 API 返回 `Access-Control-Allow-Origin: *`，因此不需要经过中间代理。
 
-这个仓库保持公开，就是为了让你可以自行核对数据流。全文搜索 `fetch(` 可以看到，请求目标只有 Ed 官方 API、Ed 的课程文件（`static.edusercontent.com`，一键下载资料时拉 PDF 用，不带 token）和应用自身的相对路径。
+这个仓库保持公开，就是为了让你可以自行核对数据流。全文搜索 `fetch(` 可以看到，请求目标只有 Ed 官方 API 与 Ed 的课程文件（`static.edusercontent.com`，一键下载资料时拉 PDF 用，不带 token）。
 
 ## 怎么用
 

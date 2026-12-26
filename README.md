@@ -27,7 +27,7 @@ This page is **fully static**, with no application backend. Specifically:
 - Fetched posts are stored in your browser's **IndexedDB** and are not uploaded to this site. The only other thing kept locally is your light/dark preference (`localStorage`).
 - The page calls `edstem.org/api/*` directly from your browser. Ed's API returns `Access-Control-Allow-Origin: *`, so no proxy is required.
 
-This repository is public specifically so you can verify the data flow yourself: a full-text search for `fetch(` shows only Ed's API, Ed's course files (`static.edusercontent.com`, fetched without the token when you download materials) and relative application paths as destinations.
+This repository is public specifically so you can verify the data flow yourself: a full-text search for `fetch(` shows only Ed's API and Ed's course files (`static.edusercontent.com`, fetched without the token when you download materials) as destinations.
 
 ## How to use it
 
